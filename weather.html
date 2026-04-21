@@ -3,42 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather Project</title>
+    <title>Premium Weather App</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="./weather.css">
-
 </head>
 <body>
-    <div class="card">
-        <div class="search">
-            <input type="text" placeholder="Enter City Name" spellcheck="false">
-            <button><img src="/image/search.png" alt=""></button>
-        </div>
-        <div class="error">
-            <p>Invaild City Name</p>
-        </div>
-    <div class="weather">
-        <img src="/image/rain.png" class="weather-icon">
-        <h1 class="temp">22°C</h1>
-        <h2 class="city">New York</h2>
-        <div class="details">
-            <div class="col">
-                <img src="/image/humidity.png">
-                <div>
-                    <p class="humidity">50%</p>
-                    <p>Humidity</p>
+    <!-- Weather Background Container -->
+    <div class="weather-background" id="weatherBackground">
+        <div class="background-overlay"></div>
+        <!-- Rain Animation Container -->
+        <div class="rain-container" id="rainContainer"></div>
+        <!-- Stars Container for Night -->
+        <div class="stars-container" id="starsContainer"></div>
+    </div>
+
+    <div class="container-fluid min-vh-100 d-flex flex-column">
+        <!-- Header with Controls -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-12 col-md-10 col-lg-8">
+                <div class="glass-card p-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="text-white mb-0"><i class="fas fa-cloud-sun me-2"></i>Weather</h1>
+                        <div class="d-flex gap-2">
+                            <!-- Temperature Unit Toggle -->
+                            <button class="btn btn-outline-light btn-sm" id="unitToggle">
+                                <span id="unitText">°C</span>
+                            </button>
+                            <!-- Dark/Light Mode Toggle -->
+                            <button class="btn btn-outline-light btn-sm" id="themeToggle">
+                                <i class="fas fa-moon" id="themeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
-              <div class="col">
-                <img src="/image/wind.png">
-                <div>
-                    <p class="wind">15 km /h</p>
-                    <p>Wind Speed</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+                <div class="glass-card p-4 mb-4">
+                    <div class="search-container">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-0">
+                                <i class="fas fa-search text-white"></i>
+                            </span>
+                            <input type="text" class="form-control form-control-lg bg-transparent border-0 text-white"
+                                   placeholder="Search for a city..." spellcheck="false" id="searchInput">
+                            <button class="btn btn-outline-light" type="button" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-outline-light mt-3 w-100" id="locationBtn">
+                            <i class="fas fa-map-marker-alt me-2"></i>Use Current Location
+                        </button>
+                    </div>
+                    <!-- Recent Searches Dropdown -->
+                    <div class="recent-searches mt-3" id="recentSearches" style="display: none;">
+                        <h6 class="text-white mb-2">Recent Searches</h6>
+                        <div id="recentList" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Skeleton -->
+        <div class="loading-skeleton" id="loadingSkeleton" style="display: none;">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4">
+                        <div class="text-center">
+                            <div class="skeleton skeleton-icon mb-3"></div>
+                            <div class="skeleton skeleton-temp mb-2"></div>
+                            <div class="skeleton skeleton-city mb-3"></div>
+                            <div class="skeleton skeleton-condition"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage" style="display: none;">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4 text-center">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                        <h4 class="text-white">City Not Found</h4>
+                        <p class="text-white-50">Please check the spelling and try again</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Weather Card -->
+        <div class="weather-display" id="weatherDisplay" style="display: none;">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4 text-center">
+                        <div class="weather-main">
+                            <img src="/image/clear.png" class="weather-icon-main mb-3" id="weatherIcon" alt="Weather Icon">
+                            <h1 class="temperature text-white mb-2" id="temperature">22°C</h1>
+                            <h2 class="city-name text-white mb-1" id="cityName">New York</h2>
+                            <p class="country text-white-50 mb-2" id="country">United States</p>
+                            <h4 class="weather-condition text-white mb-3" id="weatherCondition">Clear Sky</h4>
+                            <p class="feels-like text-white-50" id="feelsLike">Feels like 25°C</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4 recommendation-grid">
+                        <div class="recommendation-card p-3 text-start">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-dumbbell fa-lg text-warning me-3"></i>
+                                <h5 class="mb-0 text-white">Best time to workout</h5>
+                            </div>
+                            <p class="recommendation-text text-white-50" id="workoutAdvice">Perfect weather for an outdoor run.</p>
+                        </div>
+                        <div class="recommendation-card p-3 text-start">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-car-side fa-lg text-info me-3"></i>
+                                <h5 class="mb-0 text-white">Good time for travel</h5>
+                            </div>
+                            <p class="recommendation-text text-white-50" id="travelAdvice">Road conditions look smooth right now.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Details Grid -->
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4">
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="detail-card text-center p-3">
+                                    <i class="fas fa-tint fa-2x text-info mb-2"></i>
+                                    <p class="detail-value text-white mb-1" id="humidity">50%</p>
+                                    <p class="detail-label text-white-50 mb-0">Humidity</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="detail-card text-center p-3">
+                                    <i class="fas fa-wind fa-2x text-success mb-2"></i>
+                                    <p class="detail-value text-white mb-1" id="windSpeed">15 km/h</p>
+                                    <p class="detail-label text-white-50 mb-0">Wind Speed</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="detail-card text-center p-3">
+                                    <i class="fas fa-sun fa-2x text-warning mb-2"></i>
+                                    <p class="detail-value text-white mb-1" id="uvIndex">5</p>
+                                    <p class="detail-label text-white-50 mb-0">UV Index</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="detail-card text-center p-3">
+                                    <i class="fas fa-smog fa-2x text-danger mb-2"></i>
+                                    <p class="detail-value text-white mb-1" id="aqi">25</p>
+                                    <p class="detail-label text-white-50 mb-0">Air Quality</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="detail-card text-center p-3">
+                                    <i class="fas fa-gauge fa-2x text-primary mb-2"></i>
+                                    <p class="detail-value text-white mb-1" id="pressure">1013 hPa</p>
+                                    <p class="detail-label text-white-50 mb-0">Pressure</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="detail-card text-center p-3">
+                                    <i class="fas fa-eye fa-2x text-info mb-2"></i>
+                                    <p class="detail-value text-white mb-1" id="visibility">10 km</p>
+                                    <p class="detail-label text-white-50 mb-0">Visibility</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly Forecast -->
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4">
+                        <h5 class="text-white mb-3">24-Hour Forecast</h5>
+                        <div class="hourly-forecast" id="hourlyForecast">
+                            <!-- Hourly forecast items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7-Day Forecast -->
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4 mb-4">
+                        <h5 class="text-white mb-3">7-Day Forecast</h5>
+                        <div class="daily-forecast" id="dailyForecast">
+                            <!-- Daily forecast items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sunrise/Sunset -->
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="glass-card p-4">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="sun-times">
+                                    <i class="fas fa-sun text-warning fa-2x mb-2"></i>
+                                    <p class="sun-time text-white mb-1" id="sunrise">6:30 AM</p>
+                                    <p class="text-white-50 mb-0">Sunrise</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="sun-times">
+                                    <i class="fas fa-moon text-primary fa-2x mb-2"></i>
+                                    <p class="sun-time text-white mb-1" id="sunset">7:45 PM</p>
+                                    <p class="text-white-50 mb-0">Sunset</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-    <script src="/weather.js"></script>
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="./weather.js"></script>
 </body>
 </html>
